@@ -1,8 +1,10 @@
 from api import app, api_exception
 from api.functions import download_image, download_video, remove_file, validate_url
 from concurrent.futures import ThreadPoolExecutor
-from config import PORT
+from config import MAX_IMAGE_MEGAPIXELS, PORT
+from PIL import Image
 import asyncio
+import os
 import traceback
 import uvicorn
 import opennsfw2 as n2
@@ -12,9 +14,13 @@ import opennsfw2 as n2
 # time, so memory use stays what it was.
 scoring_executor = ThreadPoolExecutor(max_workers=1)
 
+# A 0.7 MB PNG of 176 megapixels took 1.5 GB of memory to open. Pillow refuses pictures of
+# twice this number, and the request then fails like any other scoring error.
+Image.MAX_IMAGE_PIXELS = MAX_IMAGE_MEGAPIXELS * 1000000 // 2
+
 # Built once and reused: rebuilding it per request reallocated the whole network every time,
 # which was slow and pushed the container over its memory limit
-MODEL = n2.make_open_nsfw_model()
+MODEL = n2.OnnxModel(os.environ["OPENNSFW2_ONNX"])
 
 
 async def score(fn, *args, **kwargs):

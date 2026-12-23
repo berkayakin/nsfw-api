@@ -5,8 +5,6 @@ import os
 from pathlib import Path
 from config import MODEL_VERSION
 
-import gdown  # type: ignore
-
 WEIGHTS_FILE = "open_nsfw_weights.h5"
 WEIGHTS_URL = f"https://github.com/bhky/opennsfw2/releases/download/{MODEL_VERSION}/{WEIGHTS_FILE}"
 
@@ -23,5 +21,7 @@ def get_default_weights_path() -> str:
 def download_weights_to(weights_path: str) -> None:
     download_dir = os.path.dirname(os.path.abspath(weights_path))
     os.makedirs(download_dir, exist_ok=True)
+    import gdown  # type: ignore
+
     print(f"Pre-trained weights will be downloaded.")
     gdown.download(WEIGHTS_URL, weights_path)

@@ -3,6 +3,21 @@
 [![ci](https://github.com/bhky/opennsfw2/actions/workflows/ci.yml/badge.svg)](https://github.com/bhky/opennsfw2/actions)
 [![License MIT 1.0](https://img.shields.io/badge/license-MIT%201.0-blue.svg)](LICENSE)
 
+# This fork: an HTTP API on ONNX Runtime
+
+Vanilla runs this as `nsfw_api` (vanilla-docker, `etc/nsfw_api`): `GET /api/image?url=…` and
+`GET /api/video?url=…`, with the `X-API-Key` header.
+
+It scores with the original weights, but on ONNX Runtime instead of TensorFlow, which held about
+1 GB of memory. The Docker build turns the weights into `/opt/opennsfw2/open_nsfw.onnx` with
+[tools/convert_to_onnx.py](tools/convert_to_onnx.py).
+
+- Tests: `docker build -t nsfw_api . && docker run --rm -v "$PWD":/app nsfw_api python -m unittest tests._test`
+- After changing the network or the converter, compare with the original Keras model:
+  [tests/compare_with_keras.py](tests/compare_with_keras.py)
+- Keras and TensorFlow are only needed for that comparison, for Grad-CAM pictures and for
+  `make_open_nsfw_model` (`requirements-keras.txt`). The rest of this file is about the original library.
+
 # Introduction
 
 Detecting Not-Suitable-For-Work (NSFW) content is a high demand task in 

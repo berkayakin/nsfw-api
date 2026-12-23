@@ -7,15 +7,14 @@ from typing import Any, Callable, List, Optional, Sequence, Tuple
 import cv2
 import numpy as np
 from PIL import Image  # type: ignore
-from tqdm import tqdm  # type: ignore
 
 from ._download import get_default_weights_path
 from ._image import preprocess_image, Preprocessing
-from ._model import make_open_nsfw_model
 from ._typing import NDFloat32Array
 
 # Building the model loads the 24 MB weights and allocates the whole network; long-running
-# callers (the API) build it once and pass it in as `model`.
+# callers (the API) build it once and pass it in as `model`. They pass an OnnxModel, so that
+# Keras and TensorFlow, which only _model.py needs, are never loaded.
 
 
 def predict_image(
@@ -33,6 +32,8 @@ def predict_image(
     pil_image = Image.open(image_path)
     image = preprocess_image(pil_image, preprocessing)
     if model is None:
+        from ._model import make_open_nsfw_model
+
         model = make_open_nsfw_model(weights_path=weights_path)
     nsfw_probability = float(model(np.expand_dims(image, 0))[0][1])
 
@@ -65,6 +66,8 @@ def predict_images(
         for image_path in image_paths
     ])
     if model is None:
+        from ._model import make_open_nsfw_model
+
         model = make_open_nsfw_model(weights_path=weights_path)
     predictions = model.predict(images, batch_size=batch_size, verbose=0)
     nsfw_probabilities: List[float] = predictions[:, 1].tolist()
@@ -124,6 +127,8 @@ def predict_video_frames(
     fps = cap.get(cv2.CAP_PROP_FPS)  # pylint: disable=no-member
 
     if model is None:
+        from ._model import make_open_nsfw_model
+
         model = make_open_nsfw_model(weights_path=weights_path)
 
     video_writer: Optional[cv2.VideoWriter] = None  # pylint: disable=no-member
@@ -133,6 +138,8 @@ def predict_video_frames(
     frame_count = 0
 
     if progress_bar:
+        from tqdm import tqdm  # type: ignore
+
         pbar = tqdm(total=int(cap.get(cv2.CAP_PROP_FRAME_COUNT)))  # pylint: disable=no-member
     else:
         pbar = None

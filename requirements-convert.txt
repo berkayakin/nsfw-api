@@ -1,0 +1,4 @@
+# Only for tools/convert_to_onnx.py, which the Docker build runs in its own stage
+onnx==1.24.0
+h5py==3.16.0
+numpy==2.5.4
